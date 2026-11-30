@@ -27,6 +27,8 @@ jwt:
 app:
   management-service:
     base-url: ${MANAGEMENT_BASE_URL:http://management:8080}
+  notification-service:
+    base-url: ${NOTIFICATION_BASE_URL:http://notification-service:8084}
   resilience:
     circuit-breaker:
       sliding-window-size: 20

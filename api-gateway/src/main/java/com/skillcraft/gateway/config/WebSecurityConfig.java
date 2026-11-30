@@ -26,6 +26,9 @@ public class WebSecurityConfig {
 				.authorizeHttpRequests(auth -> auth
 						.requestMatchers("/", "/login", "/register").permitAll()
 						.requestMatchers("/admin/**").hasAnyRole("ADMIN", "MANAGER")
+						.requestMatchers("/accountant/**").hasRole("ACCOUNTANT")
+						.requestMatchers("/pay").hasRole("STUDENT")
+						.requestMatchers("/teacher/**").hasRole("TEACHER")
 						.anyRequest().authenticated())
 				.formLogin(form -> form
 						.loginPage("/login")

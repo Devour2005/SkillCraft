@@ -6,10 +6,13 @@ import com.skillcraft.gateway.dto.AdminCourseView;
 import com.skillcraft.gateway.dto.AdminUpdateCourseRequest;
 import com.skillcraft.gateway.dto.AdminUpdateUserRequest;
 import com.skillcraft.gateway.dto.AdminUserView;
+import com.skillcraft.gateway.dto.TeacherCourseStudentsView;
 import com.skillcraft.gateway.repository.GatewayUserRepository;
 import com.skillcraft.gateway.security.JwtService;
 import com.skillcraft.util.collection_utils.ListsUtil;
+import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpHeaders;
@@ -96,6 +99,32 @@ public class ManagementApiClient {
 				.body(request)
 				.retrieve()
 				.body(AdminCourseView.class));
+	}
+
+	public List<AdminCourseView> getMyCourses(Authentication teacher) {
+		return caller.idempotent(() -> managementRestClient.get()
+				.uri("/api/teachers/me/courses")
+				.header(HttpHeaders.AUTHORIZATION, bearer(teacher))
+				.retrieve()
+				.body(new ParameterizedTypeReference<List<AdminCourseView>>() {}));
+	}
+
+	public TeacherCourseStudentsView getMyCourseStudents(Authentication teacher, Long courseId) {
+		return caller.idempotent(() -> managementRestClient.get()
+				.uri("/api/teachers/me/courses/{id}/students", courseId)
+				.header(HttpHeaders.AUTHORIZATION, bearer(teacher))
+				.retrieve()
+				.body(TeacherCourseStudentsView.class));
+	}
+
+	/** Records a completed tuition payment; management itself requires the caller to be an ACCOUNTANT. */
+	public void recordTuitionPayment(Authentication accountant, Long studentUserId, BigDecimal amount, String comment) {
+		caller.safeRun(() -> managementRestClient.post()
+				.uri("/api/payments")
+				.header(HttpHeaders.AUTHORIZATION, bearer(accountant))
+				.body(Map.of("targetUserId", studentUserId, "amount", amount, "type", "STUDENT_TUITION", "comment", comment))
+				.retrieve()
+				.toBodilessEntity());
 	}
 
 	private String bearer(Authentication authentication) {

@@ -7,6 +7,7 @@ package com.skillcraft.gateway.event;
 public final class KafkaTopics {
 
 	public static final String USER_REGISTERED = "user.registered";
+	public static final String STUDENT_PAYMENT_SUBMITTED = "student.payment.submitted";
 
 	private KafkaTopics() {
 	}
